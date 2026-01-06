@@ -2,6 +2,7 @@ extends CharacterBody2D
 
 var movement_speed = 50.0
 @export var target: Node2D = null
+@export var GetFoodEnabled: bool = false
 
 @onready var navigation_agent_2d = $NavigationAgent2D
 @onready var animated_sprite_2d = $AnimatedSprite2D
@@ -12,11 +13,15 @@ func _ready():
 	pass # Replace with function body.
 
 func seeker_setup():
+	if !GetFoodEnabled:
+		return
 	await get_tree().physics_frame
 	if target:
 		navigation_agent_2d.target_position = target.global_position
 		
 func acquire_target():
+	if !GetFoodEnabled:
+		return
 	var food_container = get_tree().get_nodes_in_group("food")[0]
 	var available_food = food_container.get_children()
 	
@@ -25,7 +30,9 @@ func acquire_target():
 		target = new_target
 
 # Called every frame. 'delta' is the elapsed time since the previous frame.
-func _physics_process(delta):
+func _physics_process(_delta):
+	if !GetFoodEnabled:
+		return
 	if is_instance_valid(target):
 		navigation_agent_2d.target_position = target.global_position
 	else:
